@@ -1,0 +1,25 @@
+:root { --ink: #1d2733; --muted: #5a6675; --line: #d9dfe6; --accent: #1f5fa8; --danger: #a62b2b; }
+* { box-sizing: border-box; }
+body { margin: 0; font: 16px/1.5 system-ui, sans-serif; color: var(--ink); background: #f5f7f9; }
+header { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem; padding: 0.9rem 1.25rem; background: #fff; border-bottom: 1px solid var(--line); }
+header nav { display: flex; align-items: center; gap: 1rem; }
+header form { margin: 0; }
+main { max-width: 46rem; margin: 0 auto; padding: 1.25rem; }
+h1 { font-size: 1.5rem; }
+h2 { font-size: 1.1rem; margin: 0; overflow-wrap: anywhere; }
+a { color: var(--accent); }
+.brand { font-weight: 600; text-decoration: none; }
+.heading { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+.card { background: #fff; border: 1px solid var(--line); border-radius: 6px; padding: 1rem; margin-bottom: 1rem; }
+.muted, .helptext { color: var(--muted); font-size: 0.9rem; }
+.description, .card p { overflow-wrap: anywhere; }
+.actions { display: flex; align-items: center; gap: 1rem; margin-bottom: 0; }
+.message { background: #e6f0e8; border: 1px solid #b7d3bd; border-radius: 6px; padding: 0.6rem 1rem; }
+form.card > div { margin-bottom: 1rem; }
+label { display: block; font-weight: 600; }
+input:not([type="hidden"]), textarea { width: 100%; padding: 0.5rem; font: inherit; border: 1px solid #a9b4c0; border-radius: 4px; }
+button, .button { padding: 0.5rem 1rem; font: inherit; color: #fff; background: var(--accent); border: 0; border-radius: 4px; text-decoration: none; cursor: pointer; }
+button.link { padding: 0; color: var(--accent); background: none; text-decoration: underline; }
+button.danger { background: var(--danger); }
+.errorlist { margin: 0.25rem 0; padding: 0; list-style: none; color: var(--danger); }
+.pages { display: flex; justify-content: center; gap: 1rem; }

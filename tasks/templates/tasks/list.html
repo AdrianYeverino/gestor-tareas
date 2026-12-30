@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="heading">
+  <h1>Mis tareas</h1>
+  <a class="button" href="{% url 'task-create' %}">Nueva tarea</a>
+</div>
+{% for task in tasks %}
+<article class="card">
+  <h2>{{ task.title }}</h2>
+  <p class="muted">Avisos a {{ task.email }}. Actualizada el {{ task.updated_at|date:"j \d\e F \d\e Y, H:i" }}</p>
+  {% if task.description %}<div class="description">{{ task.description|linebreaks }}</div>{% endif %}
+  <p class="actions">
+    <a href="{% url 'task-update' task.pk %}" aria-label="Editar {{ task.title }}">Editar</a>
+    <a href="{% url 'task-delete' task.pk %}" aria-label="Eliminar {{ task.title }}">Eliminar</a>
+  </p>
+</article>
+{% empty %}
+<p>Todavía no tienes tareas.</p>
+{% endfor %}
+{% if is_paginated %}
+<nav class="pages" aria-label="Páginas">
+  {% if page_obj.has_previous %}<a href="?page={{ page_obj.previous_page_number }}">Anterior</a>{% endif %}
+  <span>Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}</span>
+  {% if page_obj.has_next %}<a href="?page={{ page_obj.next_page_number }}">Siguiente</a>{% endif %}
+</nav>
+{% endif %}
+{% endblock %}
