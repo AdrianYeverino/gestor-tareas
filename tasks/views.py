@@ -8,7 +8,10 @@ from django.views.generic import CreateView, DeleteView, ListView, UpdateView
 
 from tasks import services
 from tasks.forms import TaskCreateForm, TaskUpdateForm
+from tasks.limits import EmailLimitReached
 from tasks.models import Task
+
+EMAIL_LIMIT_MESSAGE = "Llegaste al límite de avisos por correo de hoy. Intenta mañana."
 
 
 @require_GET
@@ -38,7 +41,11 @@ class TaskCreateView(LoginRequiredMixin, CreateView):
     extra_context = {"heading": "Nueva tarea", "submit": "Crear tarea"}
 
     def form_valid(self, form):
-        services.create_task(owner=self.request.user, **form.cleaned_data)
+        try:
+            services.create_task(owner=self.request.user, **form.cleaned_data)
+        except EmailLimitReached:
+            form.add_error(None, EMAIL_LIMIT_MESSAGE)
+            return self.form_invalid(form)
         messages.success(self.request, "Tarea creada.")
         return redirect("task-list")
 
@@ -55,6 +62,9 @@ class TaskUpdateView(OwnTasksMixin, UpdateView):
             )
         except Task.DoesNotExist as error:
             raise Http404 from error
+        except EmailLimitReached:
+            form.add_error(None, EMAIL_LIMIT_MESSAGE)
+            return self.form_invalid(form)
         messages.success(self.request, "Tarea guardada.")
         return redirect("task-list")
 

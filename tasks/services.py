@@ -5,13 +5,16 @@ from functools import partial
 from django.contrib.auth.models import AbstractBaseUser
 from django.db import transaction
 
-from tasks import notifications
+from tasks import limits, notifications
 from tasks.models import EmailNotification, Task
 from tasks.tasks import enqueue_notification
+
+# Creating and updating raise limits.EmailLimitReached when the user has no emails left today.
 
 
 @transaction.atomic
 def create_task(*, owner: AbstractBaseUser, title: str, email: str, description: str = "") -> Task:
+    limits.count_email(owner)
     task = Task.objects.create(owner=owner, title=title, email=email, description=description)
     _notify(task, EmailNotification.Event.CREATED)
     return task
@@ -37,6 +40,7 @@ def update_task(
     if not changes:
         return task
 
+    limits.count_email(owner)
     for field, value in changes.items():
         setattr(task, field, value)
     task.save(update_fields=[*changes, "updated_at"])

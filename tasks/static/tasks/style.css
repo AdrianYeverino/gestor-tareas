@@ -23,3 +23,6 @@ button.link { padding: 0; color: var(--accent); background: none; text-decoratio
 button.danger { background: var(--danger); }
 .errorlist { margin: 0.25rem 0; padding: 0; list-style: none; color: var(--danger); }
 .pages { display: flex; justify-content: center; gap: 1rem; }
+.highlight { border: 2px solid var(--accent); }
+code { overflow-wrap: anywhere; }
+ul { padding-left: 1.25rem; }
