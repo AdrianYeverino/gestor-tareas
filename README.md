@@ -8,7 +8,7 @@ The code and the API are in English. The pages and the emails are in Spanish.
 
 ## Start
 
-You only need Docker with Compose 2.24 or later. No `.env` file is required.
+You only need Docker Engine 25 or later with Compose; a current Docker Desktop has both. No `.env` file is required.
 
 ```bash
 git clone https://github.com/AdrianYeverino/gestor-tareas.git
@@ -64,7 +64,7 @@ curl -X PUT http://localhost:8000/api/tasks/1 \
 curl -X DELETE http://localhost:8000/api/tasks/1 -H "Authorization: Token $KEY"
 ```
 
-These commands are for Bash. In Windows, use Git Bash or the documentation page. There is also a [Bruno](https://www.usebruno.com) collection in `bruno/`: open the folder, choose the `local` environment and fill in `api_key`.
+Replace the `1` with the `id` of your task. These commands are for Bash. In Windows, use Git Bash or the documentation page. There is also a [Bruno](https://www.usebruno.com) collection in `bruno/`: open the folder, choose the `local` environment and fill in `api_key`.
 
 Details worth knowing:
 
