@@ -6,6 +6,8 @@ x-app: &app
     context: .
     target: dev
   image: gestor-tareas:dev
+  # Looking up a stopped container can take many seconds; with this, Redis down is noticed fast.
+  dns_opt: ["timeout:1", "attempts:1"]
   volumes:
     - .:/app
   environment: &app-env
@@ -16,6 +18,9 @@ x-app: &app
     POSTGRES_DB: ${POSTGRES_DB:-tasks}
     POSTGRES_USER: ${POSTGRES_USER:-tasks}
     POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-local-only}
+    REDIS_URL: redis://redis:6379/0
+    EMAIL_HOST: mailpit
+    EMAIL_PORT: "1025"
 
 services:
   db:
@@ -32,6 +37,20 @@ services:
       interval: 3s
       timeout: 3s
       retries: 20
+
+  redis:
+    image: redis:8-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  # Catches every email and shows it at http://localhost:8025. Nothing reaches real people.
+  mailpit:
+    image: axllent/mailpit:v1.35
+    ports:
+      - "127.0.0.1:8025:8025"
 
   # Runs once and exits; the app waits for it.
   migrate:
@@ -53,6 +72,22 @@ services:
       interval: 5s
       timeout: 5s
       retries: 12
+
+  worker:
+    <<: *app
+    command: celery -A config worker --loglevel INFO --concurrency 2
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "celery -A config inspect ping -d celery@$$HOSTNAME"]
+      interval: 30s
+      timeout: 15s
+      start_period: 20s
+      start_interval: 5s
+      retries: 3
 
 volumes:
   db-data:
