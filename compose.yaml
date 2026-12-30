@@ -1,0 +1,96 @@
+# Local environment: `docker compose up` is enough, no .env file needed.
+name: gestor-tareas
+
+x-app: &app
+  build:
+    context: .
+    target: dev
+  image: gestor-tareas:dev
+  # Looking up a stopped container can take many seconds; with this, Redis down is noticed fast.
+  dns_opt: ["timeout:1", "attempts:1"]
+  volumes:
+    - .:/app
+  environment: &app-env
+    DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:-local-only-insecure-key}
+    DJANGO_DEBUG: ${DJANGO_DEBUG:-true}
+    DJANGO_ALLOWED_HOSTS: ${DJANGO_ALLOWED_HOSTS:-localhost,127.0.0.1}
+    POSTGRES_HOST: db
+    POSTGRES_DB: ${POSTGRES_DB:-tasks}
+    POSTGRES_USER: ${POSTGRES_USER:-tasks}
+    POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-local-only}
+    REDIS_URL: redis://redis:6379/0
+    EMAIL_HOST: mailpit
+    EMAIL_PORT: "1025"
+    API_RATE: ${API_RATE:-60/min}
+    EMAILS_PER_USER_PER_DAY: ${EMAILS_PER_USER_PER_DAY:-100}
+    REGISTRATIONS_PER_IP_PER_HOUR: ${REGISTRATIONS_PER_IP_PER_HOUR:-10}
+
+services:
+  db:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-tasks}
+      POSTGRES_USER: ${POSTGRES_USER:-tasks}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-local-only}
+    volumes:
+      # Since version 18 the image expects the volume here, not in /data.
+      - db-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  redis:
+    image: redis:8-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  # Catches every email and shows it at http://localhost:8025. Nothing reaches real people.
+  mailpit:
+    image: axllent/mailpit:v1.35
+    ports:
+      - "127.0.0.1:8025:8025"
+
+  # Runs once and exits; the app waits for it.
+  migrate:
+    <<: *app
+    command: python manage.py migrate --noinput
+    depends_on:
+      db:
+        condition: service_healthy
+
+  web:
+    <<: *app
+    ports:
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  worker:
+    <<: *app
+    command: celery -A config worker --loglevel INFO --concurrency 2
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "celery -A config inspect ping -d celery@$$HOSTNAME"]
+      interval: 30s
+      timeout: 15s
+      start_period: 20s
+      start_interval: 5s
+      retries: 3
+
+volumes:
+  db-data:

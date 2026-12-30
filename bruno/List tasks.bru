@@ -1,0 +1,19 @@
+meta {
+  name: List tasks
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{base_url}}/api/tasks
+  body: none
+  auth: none
+}
+
+headers {
+  Authorization: Token {{api_key}}
+}
+
+assert {
+  res.status: eq 200
+}
