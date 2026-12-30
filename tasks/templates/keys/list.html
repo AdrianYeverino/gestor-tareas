@@ -5,7 +5,7 @@
   <h1>Mis llaves</h1>
   <form method="post" action="{% url 'key-create' %}">{% csrf_token %}<button>Crear llave</button></form>
 </div>
-<p>Una llave deja que un programa use tus tareas por medio de la API. Dura 90 días.</p>
+<p>Una llave deja que un programa use tus tareas por medio de la API. Dura 90 días. <a href="{% url 'api-docs' %}">Ver la documentación de la API</a>.</p>
 {% if new_key %}
 <section class="card highlight">
   <h2>Tu llave nueva</h2>

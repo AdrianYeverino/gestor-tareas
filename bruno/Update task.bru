@@ -1,0 +1,25 @@
+meta {
+  name: Update task
+  type: http
+  seq: 3
+}
+
+put {
+  url: {{base_url}}/api/tasks/{{task_id}}
+  body: json
+  auth: none
+}
+
+headers {
+  Authorization: Token {{api_key}}
+}
+
+body:json {
+  {
+    "title": "Buy recycled paper"
+  }
+}
+
+assert {
+  res.status: eq 200
+}
