@@ -126,6 +126,6 @@ They run against PostgreSQL. GitHub Actions runs them on every pull request, tog
 ## Next steps
 
 - Run `resend_pending_emails` every minute with Celery Beat.
-- Send to real inboxes. It was planned but left out for lack of time: it needs a mail provider, a domain of its own and lower limits, because anyone can register and write any address in a task.
+- Send to real inboxes. It was planned but left out for lack of time: it needs a mail provider and lower limits, because anyone can register and write any address in a task.
 - Verify the email address and recover passwords.
 - Keep a history of changes for each task.
