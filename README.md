@@ -8,7 +8,7 @@ The code and the API are in English. The pages and the emails are in Spanish.
 
 ## Start
 
-You only need Docker Engine 25 or later with Compose; a current Docker Desktop has both. No `.env` file is required.
+You only need Docker Engine 25 or later with Compose; a current Docker Desktop has both. No `.env` file, password or API key is required to start: you create your own account and key inside the app.
 
 ```bash
 git clone https://github.com/AdrianYeverino/gestor-tareas.git
@@ -23,6 +23,8 @@ docker compose up --build
 | http://localhost:8025 | Inbox that catches every email; nothing reaches real people |
 
 Ports 8000 and 8025 must be free.
+
+A background worker sends the emails to [Mailpit](https://mailpit.axllent.org), a test mail server that runs with the project; none of them leaves your computer. You can use any address in a task, even an invented one, and read the message at http://localhost:8025.
 
 ## Try it
 
@@ -124,5 +126,6 @@ They run against PostgreSQL. GitHub Actions runs them on every pull request, tog
 ## Next steps
 
 - Run `resend_pending_emails` every minute with Celery Beat.
+- Send to real inboxes. It was planned but left out for lack of time: it needs a mail provider, a domain of its own and lower limits, because anyone can register and write any address in a task.
 - Verify the email address and recover passwords.
 - Keep a history of changes for each task.
