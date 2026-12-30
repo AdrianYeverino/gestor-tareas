@@ -93,12 +93,26 @@ REST_FRAMEWORK = {
     "DEFAULT_RENDERER_CLASSES": ["rest_framework.renderers.JSONRenderer"],
     "DEFAULT_PAGINATION_CLASS": "rest_framework.pagination.PageNumberPagination",
     "PAGE_SIZE": 50,
+    "DEFAULT_THROTTLE_CLASSES": ["tasks.limits.ApiRateThrottle"],
+    "DEFAULT_THROTTLE_RATES": {"user": os.environ.get("API_RATE", "60/min")},
     "EXCEPTION_HANDLER": "tasks.api.exceptions.api_exception_handler",
 }
 
 REST_KNOX = {"TOKEN_TTL": timedelta(days=90)}
 
-CELERY_BROKER_URL = os.environ["REDIS_URL"]
+EMAILS_PER_USER_PER_DAY = int(os.environ.get("EMAILS_PER_USER_PER_DAY", "100"))
+REGISTRATIONS_PER_IP_PER_HOUR = int(os.environ.get("REGISTRATIONS_PER_IP_PER_HOUR", "10"))
+
+REDIS_URL = os.environ["REDIS_URL"]
+CACHES = {
+    "default": {
+        "BACKEND": "django.core.cache.backends.redis.RedisCache",
+        "LOCATION": REDIS_URL,
+        "OPTIONS": {"socket_connect_timeout": 1, "socket_timeout": 1},
+    }
+}
+
+CELERY_BROKER_URL = REDIS_URL
 CELERY_TASK_IGNORE_RESULT = True
 CELERY_WORKER_HIJACK_ROOT_LOGGER = False
 CELERY_BROKER_CONNECTION_RETRY_ON_STARTUP = True
@@ -107,8 +121,7 @@ CELERY_BROKER_CONNECTION_MAX_RETRIES = None  # The worker waits for Redis as lon
 CELERY_BROKER_TRANSPORT_OPTIONS = {
     "socket_connect_timeout": 1,
     "socket_timeout": 3,
-    "max_retries": 1,
-    "interval_start": 0,
+    "max_retries": 0,
 }
 
 EMAIL_HOST = os.environ["EMAIL_HOST"]
@@ -128,6 +141,8 @@ USE_TZ = True
 STATIC_URL = "static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
+
+TEST_RUNNER = "tasks.tests.runner.IsolatedRunner"
 
 LOGGING = {
     "version": 1,

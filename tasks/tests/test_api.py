@@ -26,7 +26,7 @@ class AuthenticationTests(TestCase):
 
                 self.assertEqual(response.status_code, 401)
                 self.assertEqual(response["WWW-Authenticate"], "Token")
-                self.assertIn("Create an API key", response.json()["help"])
+                self.assertIn("http://testserver/keys", response.json()["help"])
 
     def test_unusable_keys_return_401(self):
         user = create_user()

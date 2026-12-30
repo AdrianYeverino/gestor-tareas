@@ -6,6 +6,6 @@
   {% csrf_token %}
   {{ form.as_div }}
   <input type="hidden" name="next" value="{{ next }}">
-  <p class="actions"><button>Entrar</button></p>
+  <p class="actions"><button>Entrar</button> <a href="{% url 'register' %}">Crear cuenta</a></p>
 </form>
 {% endblock %}
