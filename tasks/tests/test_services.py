@@ -1,4 +1,5 @@
 import threading
+from unittest.mock import patch
 
 from django.db import connection, transaction
 from django.test import TransactionTestCase
@@ -8,8 +9,10 @@ from tasks.models import Task
 from tasks.tests.helpers import create_task, create_user
 
 
+# These tests really commit, so the queue is replaced.
+@patch("tasks.services.enqueue_notification")
 class ConcurrentUpdateTests(TransactionTestCase):
-    def test_update_waits_for_the_one_in_progress_and_keeps_both_changes(self):
+    def test_update_waits_for_the_one_in_progress_and_keeps_both_changes(self, enqueue):
         user = create_user()
         task = create_task(user)
 

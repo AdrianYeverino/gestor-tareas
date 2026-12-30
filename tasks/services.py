@@ -1,13 +1,20 @@
 """Rules for changing tasks. The web page and the API both go through here."""
 
+from functools import partial
+
 from django.contrib.auth.models import AbstractBaseUser
 from django.db import transaction
 
-from tasks.models import Task
+from tasks import notifications
+from tasks.models import EmailNotification, Task
+from tasks.tasks import enqueue_notification
 
 
+@transaction.atomic
 def create_task(*, owner: AbstractBaseUser, title: str, email: str, description: str = "") -> Task:
-    return Task.objects.create(owner=owner, title=title, email=email, description=description)
+    task = Task.objects.create(owner=owner, title=title, email=email, description=description)
+    _notify(task, EmailNotification.Event.CREATED)
+    return task
 
 
 @transaction.atomic
@@ -33,11 +40,18 @@ def update_task(
     for field, value in changes.items():
         setattr(task, field, value)
     task.save(update_fields=[*changes, "updated_at"])
+    _notify(task, EmailNotification.Event.UPDATED)
     return task
 
 
 def delete_task(*, owner: AbstractBaseUser, task_id: int) -> None:
-    """Raises Task.DoesNotExist if the owner has no such task."""
+    """Raises Task.DoesNotExist if the owner has no such task. Pending emails are still sent."""
     deleted, _ = Task.objects.filter(pk=task_id, owner=owner).delete()
     if not deleted:
         raise Task.DoesNotExist
+
+
+def _notify(task: Task, event: EmailNotification.Event) -> None:
+    notification = notifications.record(task, event)
+    # Only after the commit: before it, the worker could look for a row that is not there yet.
+    transaction.on_commit(partial(enqueue_notification, notification.id), robust=True)
